@@ -1,2 +1,8 @@
-# Bullx
-Open source stealer builder builted with , (python , C++) bypass any AV , DEF. 
+﻿# project
+
+Small Python starter project.
+
+## Quick start
+- Run: python -m project
+- Test: python -m pytest -q (if pytest installed) or python -m unittest
+
