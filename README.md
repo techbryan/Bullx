@@ -1,7 +1,7 @@
 # BULLX
 
 <p align="center">
-  <img src="bullX_preview.png" width="650" alt="BULLX Preview">
+  <img src="https://img.shields.io/badge/Open%20Source-Yes-green?style=flat-square>
 </p>
 
 <h3 align="center">BULLX — Windows Builder Toolchain</h3>
