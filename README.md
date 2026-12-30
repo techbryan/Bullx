@@ -7,8 +7,8 @@
 <h3 align="center">BULLX — Windows Builder Toolchain</h3>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Language-C++-00599C?style=flat-square&logo=cplusplus&logoColor=white">
-  <img src="https://img.shields.io/badge/Language-Python-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img src="https://img.shields.io/badge/Open%20Source-Yes-green?style=flat-square>
+  <img src="https://img.shields.io/badge/Open%20Source-Yes-green?style=flat-square">
   <img src="https://img.shields.io/badge/UI-Electron-47848F?style=flat-square&logo=electron&logoColor=white">
   <img src="https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white">
   <img src="https://img.shields.io/badge/Status-Development-orange?style=flat-square">
