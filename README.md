@@ -19,9 +19,21 @@
 
 ## Overview
 
-**BULLX** is a Windows builder toolchain: a native collection payload, a five-page Win32 builder GUI, a PE binder, and an Electron application — with the Python/C++ tooling around them.
+**BULLX** is a Windows builder toolchain: a native collection payload, a five-page Win32 builder GUI, a PE binder, and the Luminos script-executor application — with the Python/C++ tooling around them.
 
 One command builds the whole chain: `build.bat` compiles the payload (`staler.exe`) and the builder (`builder.exe`). The builder stamps a `BULLXCF2` config trailer onto the payload and writes the final output executable — no payload rebuild per configuration.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/builder-setting.png" width="780" alt="Builder — Setting">
+  <br><sub>Setting — webhook, icon, backdoor name, bundle key, assembly info</sub>
+</p>
+
+<p align="center">
+  <img src="docs/builder-steal.png" width="780" alt="Builder — Option Of Steale">
+  <br><sub>Option Of Steale — browser targets, collect toggles, trailer actions</sub>
+</p>
 
 ## Components
 
@@ -39,8 +51,8 @@ Reads its configuration from the appended trailer at startup, collects, then del
 Five pages: **Setting**, **Wallet Swapper**, **Option Of Steale**, **Build**, **About**.
 
 - GDI+ design system in `theme.h` — anti-aliased rounded/gradient shapes, Bahnschrift display face over ClearType text, animated nav pill, page fades, hover ramps, focus rings, 16 ms self-stopping tick
-- Webhook field with **Send Test**, icon picker, assembly info fields
-- Five collect toggles (cookies, logins, cards, Discord, keylog) and eight action checkboxes (kill Discord client, anti-debug/VM, disable defender, fake error, startup entry, hide console, inject browsers, inject Discord) — written to the trailer's flag and `act` bits
+- Webhook field with **Send Test**, icon picker, backdoor name, bundle key, assembly info fields
+- Six browser targets (Chrome, Edge, Brave, Vivaldi, Chromium, Opera), five collect toggles (cookies, logins, cards, Discord, keylog), eight action checkboxes (kill Discord client, anti-debug/VM, disable defender, fake error, startup entry, hide console, inject browsers, inject Discord) — written to the trailer's flag and `act` bits
 - Wallet slots: BTC, ETH, USDT TRC-20, USDT ERC-20
 - CLI mode for automation:
 
@@ -53,13 +65,29 @@ builder.exe --bind   <host.exe>   <payload.exe> <out.exe>
 
 Position-independent stub appended as a `.bind` PE section with the entry point retargeted. The bound staler runs as **payload** — the host executable is the dropper. Fail-closed on malformed input. Test harnesses: `build_stub_test.bat`, `build_bind_test.bat`.
 
-### Bullx Executer — `Bullx Executer/Electron-UI/Zuki`
+### Luminos — `Bullx Executer/Electron-UI/Zuki`
 
-Electron + React desktop shell (electron-vite, ace/codemirror editing). `npm install && npm run dev`, packaged via `npm run build:win`.
+Script execution environment for Windows, built with Electron + React (electron-vite).
+
+- Custom UI with Acrylic/Glassmorphism effects, custom title bar, floating action buttons
+- Theming engine — Dracula, Monokai, Solarized, plus a custom Acrylic mode
+- Script workspace — save, open, rename scripts in a local treeview
+- Integrated script hub (ScriptBlox) and live draggable logging terminal
+- Code editor with ace/codemirror
+
+The current tree is the UI/frontend implementation — DLL injection logic is simulated, per the app's own README. `npm install && npm run dev`, packaged via `npm run build:win`.
 
 ### Tools — `tools/`
 
 Python helpers (`bin_header.py`, `decrypt_bundle.py`, `gen_stub_header.py`) and C/C++ harnesses (`marker.c`, `host_test.c`, `stub_test.cpp`).
+
+## Usage
+
+1. **Build the chain** — `build.bat` → `staler.exe` + `builder.exe`
+2. **Configure** — run `builder.exe`, fill Setting (webhook, icon, assembly info), pick targets and toggles on Option Of Steale, wallets on Wallet Swapper
+3. **Output** — Build page writes the configured executable; the trailer is stamped, nothing in the payload is rebuilt
+4. **Bind (optional)** — `builder.exe --bind <host.exe> <payload.exe> <out.exe>` wraps the payload behind a normal-looking host
+5. **Deliver** — the output collects per its flags, POSTs to the webhook, falls back to `bundle.zip` locally
 
 ## Config trailer — `BULLXCF2`
 
@@ -75,6 +103,7 @@ Python helpers (`bin_header.py`, `decrypt_bundle.py`, `gen_stub_header.py`) and 
 | `wallets` | four 64-byte wallet addresses + `wallet_on` switch |
 | `meta` | eight 64-byte assembly-info slots (name, description, company, …) |
 | `endpoint` | webhook URL, length-prefixed |
+| `backdoor` | 64-byte startup / fake-error filename slot |
 
 `load_config` reads v2 with a v1 (`BULLXCFG`) fallback. Rebuilds are idempotent — the old trailer is stripped before the new one is appended.
 
@@ -100,7 +129,8 @@ Bullx/
 │   ├── binder.cpp/.h     # PE binder
 │   ├── stub.c            # PIC bind stub
 │   └── blob_marker.h, stub_blob.h
-├── Bullx Executer/       # Electron application (Zuki)
+├── Bullx Executer/       # Luminos executor app (Electron/React)
+├── docs/                 # README screenshots
 ├── tools/                # Python helpers + C/C++ harnesses
 ├── tests/                # Python tests
 ├── third_party/sqlite/   # SQLite amalgamation
@@ -110,6 +140,8 @@ Bullx/
 └── README.md
 ```
 
+Prebuilt artifacts at the root are outputs, not sources: `rrspoof-autoaim.exe` + `.zip` is a packaged payload drop (the zip holds the same bytes), `staler_out.exe` / `builder.exe` / `stub_test.exe` / `diag.exe` are local builds — everything rebuilds from `build.bat` and the test scripts.
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -117,7 +149,7 @@ Bullx/
 | C++17 / Win32 | Payload, builder GUI, binder |
 | GDI+ | Builder rendering |
 | Python | Bundle tooling and header scripts |
-| Electron / React | Bullx Executer application |
+| Electron / React | Luminos executor application |
 | SQLite | Local data handling (bundled amalgamation) |
 | Windows API | Hooks, collection, PE internals |
 
